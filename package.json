@@ -1,0 +1,50 @@
+{
+  "name": "ma-boutique",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "kill-port 3000 && next dev -H 0.0.0.0",
+    "dev:old": "next dev",
+    "dev:api": "wrangler dev --port 8787 --var DEV_ORIGIN:http://localhost:3000",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "preview": "next build && wrangler dev",
+    "typecheck": "tsc --noEmit && tsc -p worker/tsconfig.json",
+    "db:migrate:local": "wrangler d1 migrations apply coin-original --local",
+    "cloudflare:check": "node scripts/check-cloudflare.mjs",
+    "vapid:keys": "node scripts/generate-vapid-keys.mjs",
+    "firebase:export": "node scripts/firebase-to-d1.mjs"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.4.0",
+    "@imgly/background-removal": "^1.7.0",
+    "@splinetool/react-spline": "^4.1.0",
+    "@splinetool/runtime": "^1.12.98",
+    "lucide-react": "^0.525.0",
+    "next": "16.2.9",
+    "playwright-core": "^1.61.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-hook-form": "^7.80.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261225.1",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.0.3",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.9",
+    "jsdom": "^29.1.1",
+    "kill-port": "^2.0.1",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^4.1.9",
+    "wrangler": "^4.177.0"
+  }
+}

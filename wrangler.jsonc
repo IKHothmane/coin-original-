@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "coin-original",
+  "account_id": "bf5848521789ef43fb7c0bf23bf08c53",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/produit/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "coin-original",
+      "database_id": "bce9cc74-e8c0-46dc-aac7-c6e4c023481f",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

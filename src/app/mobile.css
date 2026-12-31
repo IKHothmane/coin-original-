@@ -1,0 +1,632 @@
+@font-face {
+  font-family: Coin;
+  src: url("/mobile/Poppins-Regular.ttf");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Coin;
+  src: url("/mobile/Poppins-Medium.ttf");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Coin;
+  src: url("/mobile/Poppins-SemiBold.ttf");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Coin;
+  src: url("/mobile/Poppins-Bold.ttf");
+  font-weight: 700;
+  font-display: swap;
+}
+
+html[data-theme] {
+  --header-h: 74px;
+  --primary: #e30613;
+  --primary-strong: #c40010;
+  --price: #c40010;
+  --font-display: Coin, sans-serif;
+  --font-body: Coin, sans-serif;
+  --card-shadow: 0 3px 14px #18182008;
+}
+html[data-theme="light"] {
+  --background: #f5f5f7;
+  --foreground: #171717;
+  --surface: #fff;
+  --surface-soft: #f0f1f5;
+  --border-soft: #e7e7ec;
+  --muted: #65656b;
+}
+body:has(.co-bar, .co-admin, .co-access) {
+  font-family: Coin, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+}
+.co-bar,
+.co-dock {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 80;
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+  backdrop-filter: blur(18px);
+  color: var(--foreground);
+}
+.co-bar > div,
+.co-logo,
+.co-bar nav,
+.co-bar nav a,
+.co-dock nav,
+.co-dock a,
+.co-frame :is(h1, h2),
+.co-frame h2 a,
+.co-row,
+.co-person,
+.co-stack > a,
+.co-stack > button,
+.co-guide,
+.co-search form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.co-bar > div {
+  position: relative;
+  max-width: 1160px;
+  padding: 0 20px;
+  margin: auto;
+  height: 74px;
+}
+.co-logo {
+  font-size: clamp(15px, 3.8vw, 21px);
+  gap: 3px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  margin-inline-end: auto;
+}
+.co-logo span,
+.co-logo svg,
+.co-panel svg,
+.co-person svg,
+.co-stack > a svg:first-child,
+.co-bar nav a:hover,
+:is(.co-bar, .co-dock) a[aria-current],
+.co-row button,
+.co-guide,
+.co-frame h2 a,
+.co-stack td button {
+  color: var(--primary);
+}
+.co-logo svg {
+  margin-inline-end: 5px;
+}
+.co-bar > div > :is(button, a[aria-label]),
+.co-frame h1 a {
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  box-shadow: var(--card-shadow);
+}
+.co-bar nav {
+  margin: auto;
+  gap: clamp(10px, 2vw, 27px);
+}
+.co-bar nav a,
+.co-dock a {
+  font-size: 13px;
+  font-weight: 500;
+  position: relative;
+  gap: 5px;
+}
+.co-bar small,
+.co-dock small {
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  background: #e30613;
+  color: white;
+  border-radius: 20px;
+  padding: 2px 5px;
+  font-size: 10px;
+}
+.co-search {
+  position: absolute;
+  inset: 8px 12px auto;
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: 0 5px 35px #0002;
+  padding: 15px;
+}
+.co-search input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+}
+.co-search a {
+  display: block;
+  padding: 12px;
+}
+.co-small,
+.co-dock {
+  display: none;
+}
+.co-frame,
+.co-panel,
+.co-access {
+  font:
+    14px/1.55 Coin,
+    sans-serif;
+  color: var(--foreground);
+  max-width: 1160px;
+  margin: auto;
+  padding: 80px 20px 55px;
+  width: 100%;
+  min-height: 70vh;
+}
+.co-panel {
+  padding: 16px 0;
+}
+.co-frame h1,
+.co-frame h2,
+.co-panel h1,
+.co-panel h2,
+.co-access h1 {
+  font-size: clamp(16px, 2vw, 23px);
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  margin: 24px 0 14px;
+}
+.co-frame h2:first-child {
+  margin-top: 8px;
+}
+.co-frame h2 a {
+  margin-inline-start: auto;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  gap: 3px;
+}
+.co-banner {
+  display: block;
+  border-radius: 23px;
+  overflow: hidden;
+  background: #e30613;
+}
+.co-banner img {
+  width: 100%;
+  height: clamp(0px, 47vw, 395px);
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+.co-cats,
+.co-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.co-cats a,
+.co-grid > a,
+.co-stack > *,
+.co-empty,
+.co-stack table,
+.co-dialog {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: var(--card-shadow);
+  overflow-wrap: anywhere;
+}
+.co-cats a,
+.co-grid > a {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  justify-content: center;
+  font-weight: 600;
+}
+.co-cats img {
+  width: 56px;
+  height: 52px;
+  object-fit: contain;
+}
+.co-cats a:nth-child(1) img {
+  background: #f3b37e;
+}
+.co-cats a:nth-child(2) img {
+  background: #bcc8f1;
+}
+.co-cats a:nth-child(3) img {
+  background: #d9c8ee;
+}
+.co-cats img {
+  padding: 9px;
+  border-radius: 16px;
+}
+.co-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.co-panel .co-grid > a {
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+.co-panel .co-grid strong {
+  font-size: 20px;
+}
+.co-empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 38px 8px;
+}
+.co-offers {
+  padding: 16px;
+  margin-top: 25px;
+  border-radius: 20px;
+  background: #f47a2010;
+  border: 1px solid #f47a2044;
+}
+.co-stack,
+.co-stack form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.co-stack {
+  max-width: 680px;
+  margin: 16px auto;
+}
+.co-stack > * {
+  min-width: 0;
+}
+.co-stack > a,
+.co-stack > button {
+  padding: 16px;
+  font-weight: 500;
+}
+.co-stack > a:not(.co-logo) > :last-child {
+  margin-inline-start: auto;
+}
+.co-stack svg {
+  width: 21px;
+  flex: none;
+}
+.co-stack p,
+.co-stack small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.co-person svg {
+  width: 52px;
+  height: 52px;
+  background: #e306131a;
+  border-radius: 50%;
+  padding: 12px;
+}
+.co-stack input:not([type="checkbox"]),
+.co-input {
+  display: block;
+  margin-top: 6px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 13px;
+  width: 100%;
+  font-size: 16px;
+}
+.co-stack .co-btn {
+  background: #e30613;
+  color: white;
+  padding: 14px;
+  border-radius: 14px;
+  justify-content: center;
+  font-weight: 600;
+  text-align: center;
+}
+.co-stack [role="alert"] {
+  color: #da4018;
+}
+.co-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.co-row button {
+  padding: 8px 2px;
+}
+.co-row button[aria-pressed="true"] {
+  background: #e30613;
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 16px;
+}
+.co-stack table {
+  width: 100%;
+  text-align: center;
+}
+.co-stack :is(td, th, caption) {
+  padding: 9px;
+}
+.co-stack button:disabled {
+  color: var(--muted);
+  opacity: 0.6;
+}
+.co-dialog {
+  margin: auto;
+  width: min(95vw, 560px);
+  max-height: 85dvh;
+  color: var(--foreground);
+}
+.co-dialog::backdrop {
+  background: #12121285;
+}
+.co-access {
+  max-width: 490px;
+  padding-top: 6vh;
+}
+.co-access .co-logo {
+  width: 100%;
+  justify-content: center;
+  font-size: 24px;
+}
+.co-admin,
+.co-admin > header,
+.co-admin > div.fixed:last-child {
+  background: var(--background);
+  color: var(--foreground);
+  border-color: var(--border-soft);
+}
+.co-admin > div.pointer-events-none {
+  display: none;
+}
+.co-admin :is(article, section, input, select, textarea),
+body .product-card,
+body .surface-panel {
+  border-radius: 16px;
+}
+.co-admin a[aria-current="page"] {
+  color: #e30613;
+}
+.co-admin main {
+  padding-inline: 16px;
+}
+.co-admin > div.fixed:last-child {
+  background: var(--surface);
+}
+.co-admin > div.fixed:last-child span {
+  letter-spacing: 0;
+  font: 500 10px Coin;
+  text-transform: capitalize;
+}
+@media (max-width: 900px) {
+  .co-bar nav a {
+    flex-direction: column;
+    font-size: 11px;
+  }
+  .co-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .co-wide {
+    display: none;
+  }
+  .co-small,
+  .co-dock {
+    display: block;
+  }
+  .co-bar > div {
+    padding: 0 15px;
+    height: 66px;
+  }
+  .co-dock {
+    inset: auto 10px calc(10px + env(safe-area-inset-bottom));
+    border-radius: 27px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    box-shadow: 0 3px 28px #0002;
+    padding: 12px 4px;
+  }
+  .co-dock nav {
+    justify-content: space-around;
+    gap: 0;
+  }
+  .co-dock a {
+    flex-direction: column;
+    gap: 4px;
+    font-size: clamp(9px, 2.6vw, 11px);
+    color: var(--muted);
+  }
+  .co-dock small {
+    right: -6px;
+    top: -6px;
+  }
+  body:has(.co-dock) {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+  .co-frame {
+    padding: 68px 15px 36px;
+  }
+  .co-cats,
+  .co-grid {
+    gap: 9px;
+  }
+  .co-cats a {
+    flex-direction: column;
+    gap: 8px;
+    font-size: clamp(10px, 2.8vw, 13px);
+    padding: 13px 2px;
+  }
+  .co-stack > * {
+    padding: 14px;
+  }
+  .co-banner {
+    border-radius: 17px;
+  }
+  .co-panel .co-grid > a {
+    padding: 15px 6px;
+  }
+  .co-panel .co-grid strong {
+    font-size: 17px;
+  }
+  .co-admin main {
+    padding-inline: 10px;
+  }
+}
+
+.co-admin .co-intro,
+.co-stats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.co-admin .co-intro h1,
+.co-box h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+.co-intro a,
+.co-admin button:not([role="switch"]) {
+  border-radius: 12px;
+}
+.co-intro a {
+  font: 600 14px Coin;
+  padding: 12px 16px;
+  color: #fff;
+  background: #e30613;
+}
+.co-stat,
+.co-box {
+  background: var(--surface);
+  color: var(--foreground);
+  padding: 18px;
+  box-shadow: var(--card-shadow);
+}
+.co-stat {
+  flex: 1 0 130px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.co-stat svg {
+  color: var(--primary);
+}
+.co-stat strong {
+  font-size: 22px;
+}
+.co-box > .co-row {
+  margin-bottom: 14px;
+}
+.co-admin header > div {
+  font-size: 16px;
+  text-transform: none;
+  font-weight: 600;
+}
+.co-admin main .font-mono,
+.page-with-header .font-mono {
+  font-family: Coin, sans-serif;
+  letter-spacing: normal;
+}
+.co-admin main .uppercase,
+.page-with-header .uppercase,
+.page-with-header .section-title {
+  text-transform: none;
+  letter-spacing: normal;
+}
+.page-with-header .section-title {
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 700;
+}
+.page-with-header .eyebrow--orange {
+  display: none;
+}
+.co-bar > div > .co-logo {
+  white-space: nowrap;
+}
+.co-stack .co-person > div {
+  min-width: 0;
+}
+.co-frame h1,
+.co-frame h2 {
+  line-height: 1.35;
+}
+@media (max-width: 767px) {
+  .co-frame {
+    min-height: calc(100dvh - 10px);
+  }
+  .page-with-header > section.container-site {
+    padding-top: 10px;
+  }
+  .page-with-header > section.container-site > nav:first-child {
+    display: none;
+  }
+  .page-with-header .section-title {
+    margin-top: 6px;
+  }
+  .page-with-header .surface-panel {
+    box-shadow: var(--card-shadow);
+  }
+  .co-admin .co-intro a {
+    font-size: 13px;
+  }
+  .co-admin .co-intro h1 {
+    font-size: 17px;
+  }
+  .co-admin .co-stack {
+    margin: 10px auto;
+  }
+}
+
+.co-alert,
+.co-alert a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.co-alert a {
+  flex: 1;
+  min-width: 0;
+}
+.co-alert a svg:first-child {
+  color: var(--primary);
+}
+.co-alert a svg:last-child {
+  margin-inline-start: auto;
+}
+.co-alert button {
+  font-size: 22px;
+  padding: 6px;
+}
+.co-cats + .co-row {
+  margin-top: 18px;
+  color: var(--primary-strong);
+  font-weight: 600;
+}
+.co-stack > a:not(.co-logo) > svg:only-child {
+  margin-inline-start: 0;
+}
+
+.co-row--links { gap: 12px; margin-top: 12px; }
+.co-row--links a { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: var(--surface); font-weight: 600; font-size: 13px; }
+
+/* Page produit : place pour le bouton "Commander" fixe en bas. */
+@media (max-width: 767px) {
+  body:has([data-order-bar]) {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Hero BLOC 212 : photo reduite en hauteur, cadree depuis le haut. */
+.co-banner:has(.co-hero) {
+  margin-top: 8px;
+  background: #000;
+}
+.co-banner img.co-hero {
+  height: clamp(150px, 30vw, 360px);
+  object-position: 50% 0;
+}

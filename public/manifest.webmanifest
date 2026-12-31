@@ -1,0 +1,21 @@
+{
+  "name": "BLOC 212",
+  "short_name": "BLOC212",
+  "description": "Boutique streetwear premium au Maroc — sneakers, vetements et accessoires urbains.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e30613",
+  "icons": [
+    {
+      "src": "/bloc212-mark.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/bloc212-mark.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
