@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, type ChangeEvent, type DragEvent, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ImagePlus, Truck, ArrowUp, ArrowDown, X } from "lucide-react";
+import { ImagePlus } from "lucide-react";
+import { PhotoOrder } from "./photo-order";
 import Image from "next/image";
 import Link from "next/link";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
@@ -17,7 +18,11 @@ import {
   ACCESSORY_SIZE_LABELS,
   getStatusFromProduct,
   normalizeCategory,
-  PRODUCT_CATEGORIES,
+  DEFAULT_PRODUCT_CATEGORY,
+  DEPARTMENTS,
+  SUBCATEGORIES,
+  departmentOf,
+  isDepartment,
   PRODUCT_STATUSES,
   slugifyProductName,
 } from "@/lib/products/utils";
@@ -46,6 +51,7 @@ export function ProductForm({ initialProduct, onSubmit, isSubmitting, submitLabe
         slug: initialProduct.slug,
         brand: initialProduct.brand,
         category: normalizedCategory,
+        gender: departmentOf(initialProduct),
         name: initialProduct.name,
         priceValue: initialProduct.priceValue,
         compareAtPriceValue: initialProduct.compareAtPriceValue,
@@ -71,13 +77,13 @@ export function ProductForm({ initialProduct, onSubmit, isSubmitting, submitLabe
 
     return {
       brand: "BLOC 212",
-      category: "Vetements",
+      category: DEFAULT_PRODUCT_CATEGORY,
       name: "",
       priceValue: 0,
       description: "",
       image: "",
       gallery: [],
-      stockBySize: createInitialSizeStock("Vetements"),
+      stockBySize: createInitialSizeStock(DEFAULT_PRODUCT_CATEGORY),
       authenticityLabel: "Original Authentique",
       deliveryLabel: "PAIEMENT A LA LIVRAISON",
       deliveryRegion: "MAROC",
@@ -97,6 +103,7 @@ export function ProductForm({ initialProduct, onSubmit, isSubmitting, submitLabe
     defaultValues,
   });
 
+  const gender = useWatch({ control, name: "gender" });
   const category = useWatch({ control, name: "category" });
   const stockBySize = useWatch({ control, name: "stockBySize" });
   const soldOut = useWatch({ control, name: "soldOut" });
@@ -111,7 +118,7 @@ export function ProductForm({ initialProduct, onSubmit, isSubmitting, submitLabe
     setValue("stockBySize", { ...(stockBySize ?? {}), [size]: stockBySize?.[size] || 1 }, { shouldValidate: true });
     setCustomSize("");
   };
-  const sizeLabels = useMemo(() => getSizeLabelsByCategory(category ?? "Vetements"), [category]);
+  const sizeLabels = useMemo(() => getSizeLabelsByCategory(category ?? DEFAULT_PRODUCT_CATEGORY), [category]);
 
   const initialImageUrls = useMemo(
     () => (initialProduct?.gallery.length ? initialProduct.gallery.map((item) => item.src) : [initialProduct?.image ?? ""].filter(Boolean)),
@@ -156,7 +163,7 @@ export function ProductForm({ initialProduct, onSubmit, isSubmitting, submitLabe
   }, [watchedName, setValue, getValues]);
 
   useEffect(() => {
-    const nextStock = createInitialSizeStock(category ?? "Vetements");
+    const nextStock = createInitialSizeStock(category ?? DEFAULT_PRODUCT_CATEGORY);
     let hasChanged = false;
 
     const presets = [...SHOE_SIZE_LABELS, ...CLOTHING_SIZE_LABELS, ...ACCESSORY_SIZE_LABELS];
@@ -191,13 +198,16 @@ export function ProductForm({ initialProduct, onSubmit, isSubmitting, submitLabe
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     if (event.dataTransfer.files.length > 0) {
-      void addFiles(event.dataTransfer.files, displayedUrls.length > 0 ? 0 : undefined);
+      void addFiles(event.dataTransfer.files);
     }
   };
 
   const openFilePickerForIndex = (index?: number) => {
     targetImageIndexRef.current = typeof index === "number" ? index : null;
-    fileInputRef.current?.click();
+    if (fileInputRef.current) {
+      fileInputRef.current.multiple = index === undefined;
+      fileInputRef.current.click();
+    }
   };
 
   const handleStatusChange = (nextStatus: string) => {
@@ -209,10 +219,6 @@ export function ProductForm({ initialProduct, onSubmit, isSubmitting, submitLabe
       setValue("badge", undefined, { shouldValidate: true });
       setValue("soldOut", false, { shouldValidate: true });
     }
-  };
-
-  const moveGalleryImage = (index: number, direction: "up" | "down") => {
-    moveImage(index, direction);
   };
 
   const handleRemoveImage = (index: number) => {
@@ -228,6 +234,10 @@ export function ProductForm({ initialProduct, onSubmit, isSubmitting, submitLabe
   };
 
   const onFormSubmit = (data: ProductFormData) => {
+    if (!data.gender || !SUBCATEGORIES.some(item => item.id === data.category)) {
+      setError("category", { message: "Choisissez Homme ou Femme et une sous-catégorie." });
+      return;
+    }
     const payload: ProductFormData = {
       ...data,
       slug: isEditMode ? data.slug : slugifyProductName(data.name),
@@ -284,11 +294,20 @@ export function ProductForm({ initialProduct, onSubmit, isSubmitting, submitLabe
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/30 px-6 text-center">
               <ImagePlus size={52} className="mb-4 text-[var(--foreground)]" />
               <p className="font-mono text-xs uppercase text-[var(--foreground)]">Glisser & deposer</p>
-              <p className="mt-1 text-xs text-[var(--foreground)]">PNG, JPG, WebP · 5 photos max. · compression automatique WebP (45 Ko cible)</p>
+              <p className="mt-1 text-xs text-[var(--foreground)]">PNG, JPG, WebP · 5 photos max. · compression automatique (45 Ko cible)</p>
             </div>
           ) : null}
         </div>
 
+        <button
+          type="button"
+          disabled={isProcessing || isSubmitting || displayedUrls.length >= 5}
+          onClick={() => openFilePickerForIndex()}
+          className="w-full rounded-xl bg-[var(--primary)] py-3 font-semibold text-white disabled:opacity-50"
+        >
+          {isProcessing ? "Compression en cours…" : "Ajouter des photos"} ({displayedUrls.length}/5)
+        </button>
+        {primaryPreview && <p className="text-xs">Touchez une photo pour la remplacer.</p>}
         {errors.image ? (
           <p className="text-xs text-red-400">{errors.image.message}</p>
         ) : null}
@@ -299,75 +318,15 @@ export function ProductForm({ initialProduct, onSubmit, isSubmitting, submitLabe
           </div>
         ) : null}
 
-        <div className="grid grid-cols-4 gap-4">
-          {Array.from({ length: 4 }).map((_, index) => {
-            const imageIndex = index + 1;
-            const hasImage = displayedUrls[imageIndex];
-            return (
-              <div key={index} className="relative">
-                <button
-                  type="button"
-                  onClick={() => openFilePickerForIndex(imageIndex)}
-                  className={`relative aspect-square w-full overflow-hidden border-2 border-dashed border-[var(--border-soft)] transition-all hover:border-[#f5838a] ${
-                    hasImage
-                      ? "bg-[repeating-linear-gradient(45deg,#111_0,#111_14px,#1A1A1A_14px,#1A1A1A_28px)]"
-                      : "bg-[var(--surface)]"
-                  }`}
-                >
-                  {hasImage ? (
-                    <>
-                      <Image
-                        key={displayedUrls[imageIndex]}
-                        src={displayedUrls[imageIndex]}
-                        alt={`Apercu supplementaire ${imageIndex}`}
-                        fill
-                        sizes="120px"
-                        className="object-contain"
-                      />
-                      <button
-                        type="button"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          handleRemoveImage(imageIndex);
-                        }}
-                        className="absolute left-1 top-1 z-30 flex h-5 w-5 items-center justify-center border border-red-500/60 bg-red-900/70 text-red-400 transition-colors hover:bg-red-500 hover:text-white"
-                        title="Supprimer l'image"
-                      >
-                        <X size={10} />
-                      </button>
-                    </>
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-[var(--foreground)]">
-                      <ImagePlus size={22} />
-                    </div>
-                  )}
-                </button>
-                {hasImage && displayedUrls.length > 2 ? (
-                  <div className="absolute -bottom-7 left-0 right-0 flex justify-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => moveGalleryImage(imageIndex, "up")}
-                      disabled={index === 0}
-                      className="flex h-5 w-5 items-center justify-center border border-[var(--border-soft)] bg-[var(--surface)] text-[var(--foreground)] transition-colors hover:border-[#f5838a] hover:text-[var(--primary-strong)] disabled:opacity-30"
-                      title="Deplacer avant"
-                    >
-                      <ArrowUp size={10} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => moveGalleryImage(imageIndex, "down")}
-                      disabled={index >= displayedUrls.length - 2}
-                      className="flex h-5 w-5 items-center justify-center border border-[var(--border-soft)] bg-[var(--surface)] text-[var(--foreground)] transition-colors hover:border-[#f5838a] hover:text-[var(--primary-strong)] disabled:opacity-30"
-                      title="Deplacer apres"
-                    >
-                      <ArrowDown size={10} />
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
+        {displayedUrls.length > 0 && (
+          <PhotoOrder
+            photos={displayedUrls}
+            disabled={isProcessing || isSubmitting}
+            move={moveImage}
+            replace={openFilePickerForIndex}
+            remove={handleRemoveImage}
+          />
+        )}
       </div>
 
       <div className="col-span-12 md:col-span-7 min-w-0 flex flex-col gap-4">
@@ -391,28 +350,43 @@ export function ProductForm({ initialProduct, onSubmit, isSubmitting, submitLabe
               {errors.name ? <p className="text-xs text-red-400">{errors.name.message}</p> : null}
             </div>
             <div className="flex flex-col gap-2">
-              <label className="font-mono text-xs uppercase text-[var(--foreground)]">Categorie</label>
               <input type="hidden" {...register("category")} />
-              <div className="grid grid-cols-2 gap-2">
-                {PRODUCT_CATEGORIES.map((productCategory) => {
-                  const isActive = category === productCategory;
+              {[DEPARTMENTS, SUBCATEGORIES].map((choices, level) => (
+                <fieldset key={level} hidden={level === 1 && !gender}>
+                  <legend className="mb-2 text-xs font-bold uppercase">
+                    {level === 0 ? "Catégorie" : "Sous-catégorie · " + gender}
+                  </legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {choices.map(({ id: productCategory, image }) => {
+                      const isActive = (level === 0 ? gender : category) === productCategory;
 
-                  return (
-                    <button
-                      key={productCategory}
-                      type="button"
-                      onClick={() => setValue("category", productCategory, { shouldValidate: true })}
-                      className={`border px-2 py-3 text-left [overflow-wrap:anywhere] font-mono text-xs uppercase transition-all ${
-                        isActive
-                          ? "border-[#f0404b] bg-[linear-gradient(135deg,#ffc2c6_0%,#e30613_100%)] text-[#3b1205] shadow-sm"
-                          : "border-[var(--border-soft)] bg-[var(--surface-soft)] text-[var(--foreground)] hover:border-[#f5838a] hover:text-[var(--primary-strong)]"
-                      }`}
-                    >
-                      {productCategory}
-                    </button>
-                  );
-                })}
-              </div>
+                      return (
+                        <button
+                          key={productCategory}
+                          aria-pressed={isActive}
+                          type="button"
+                          onClick={() => {
+                            if (isDepartment(productCategory)) setValue("gender", productCategory, { shouldDirty: true });
+                            else setValue("category", productCategory, { shouldValidate: true });
+                          }}
+                          className={`relative flex min-w-0 items-center gap-2 rounded-xl border p-1.5 text-left text-xs font-semibold transition-colors ${
+                            isActive
+                              ? "border-[var(--primary)] bg-[var(--primary-soft)] ring-1 ring-[var(--primary)]"
+                              : "border-[var(--border-soft)] bg-[var(--surface-soft)] text-[var(--foreground)] hover:border-[#f5838a] hover:text-[var(--primary-strong)]"
+                          }`}
+                        >
+                          <Image src={image} alt="" width={48} height={48} className="size-10 shrink-0 rounded-lg object-cover sm:size-12" />
+                          <span className="min-w-0 [overflow-wrap:anywhere]">{productCategory}</span>
+                          {isActive && (
+                            <span aria-hidden="true" className="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-[var(--primary)] text-[10px] text-white">✓</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              ))}
+              {errors.category && <p role="alert" className="text-xs text-red-500">{errors.category.message}</p>}
             </div>
           </div>
 
@@ -584,23 +558,6 @@ export function ProductForm({ initialProduct, onSubmit, isSubmitting, submitLabe
           >
             {isSubmitting ? "ENREGISTREMENT..." : submitLabel}
           </button>
-        </div>
-
-        <div className="mt-8 flex justify-end">
-          <div className="flex w-full max-w-xl flex-col gap-4 border border-[#f5838a] bg-[var(--surface)] px-6 py-4 shadow-sm">
-            <div className="flex items-center gap-3">
-              <Truck size={24} className="text-[var(--primary-strong)]" />
-              <div>
-                <p className="font-mono text-xs uppercase text-white">Compatible COD</p>
-                <p className="text-xs text-[var(--foreground)]">Pret pour le paiement a la livraison au Maroc.</p>
-              </div>
-            </div>
-            <div className="h-px bg-[var(--surface-soft)]" />
-            <div className="flex items-center gap-2">
-              <Truck size={18} className="text-[var(--primary-strong)]" />
-              <span className="font-mono text-xs uppercase text-white">ORIGINE: MA</span>
-            </div>
-          </div>
         </div>
       </div>
     </form>

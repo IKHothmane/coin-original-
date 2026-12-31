@@ -1,26 +1,13 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import {
-  ChevronRight,
-  UserRound,
-  MapPin,
-  Package,
-  Settings,
-  MessageCircle,
-  Instagram,
-  LogOut,
-  Shield,
-  HelpCircle,
-  Bell,
-  Truck,
-} from "lucide-react";
+import { ChevronRight, Package } from "lucide-react";
+import { Profile } from "./profile";
 import { Frame } from "./homepage";
 import { useAuth } from "./auth-context";
 import { ThemeToggle } from "./theme-toggle";
 import { LanguageSwitcher } from "./language-switcher";
 import { api } from "@/lib/api";
-import { getWhatsAppHref } from "@/lib/contact";
 import type { Order } from "@/lib/orders/types";
 import type { User } from "@/lib/auth/client";
 export type Address = { street: string; city: string; postal: string };
@@ -54,7 +41,7 @@ export function AccountPage({ view }: { view: View }) {
       title={titles[view]}
       back={view === "profile" || view === "alerts" ? "/" : "/mon-compte"}
     >
-      <div className="co-stack">
+      {view === "profile" ? <Profile /> : <div className="co-stack">
         {loading ? (
           "Chargement…"
         ) : user ? (
@@ -67,7 +54,7 @@ export function AccountPage({ view }: { view: View }) {
           <div className="co-row">Langue<LanguageSwitcher/></div>
           </>
         )}
-      </div>
+      </div>}
     </Frame>
   );
 }
@@ -77,7 +64,6 @@ function Details({ user, view }: { user: User; view: View }) {
     [message, msg] = useState(""),
     [editing, edit] = useState(-1),
     [busy, wait] = useState(false);
-  const { logout } = useAuth();
   const admin = user.role === "admin";
   const key = "coin-alerts-" + user.id;
   const [seen, mark] = useState<Record<string, string>>(() => {
@@ -152,54 +138,9 @@ function Details({ user, view }: { user: User; view: View }) {
     update(next);
     form.reset();
   }
-  const actions = [
-    [UserRound, "Modifier le profil", "/mon-compte/modifier"],
-    [MapPin, "Mes adresses", "/mon-compte/adresses"],
-    [Package, "Mes commandes", "/mon-compte/commandes"],
-    [Truck, "Suivi de commande", "/suivi"],
-    [Bell, "Notifications", "/notifications"],
-    [Instagram, "Instagram", "https://www.instagram.com/coinoriginal_"],
-    [MessageCircle, "WhatsApp", getWhatsAppHref()],
-    [Settings, "Paramètres", "/mon-compte/parametres"],
-    [HelpCircle, "Aide", "/faq"],
-  ] as const;
   return (
     <>
       {message && <p role="status">{message}</p>}
-      {view === "profile" && (
-        <>
-          <div className="co-person">
-            <UserRound />
-            <div>
-              <strong>{user.displayName}</strong>
-              <p>{user.email}</p>
-            </div>
-          </div>
-          {admin && (
-            <Link href="/coin">
-              <Shield />
-              Administration
-              <ChevronRight />
-            </Link>
-          )}
-          {actions.filter(([, ,url])=>!admin || !["/mon-compte/modifier","/mon-compte/adresses","/mon-compte/commandes"].includes(url)).map(([Icon, label, url]) => (
-            <Link key={url} href={url}>
-              <Icon />
-              {label}
-              <ChevronRight />
-            </Link>
-          ))}
-          <button
-            onClick={async () => {
-              await logout();
-              location.assign("/");
-            }}
-          >
-            <LogOut />
-            Déconnexion
-          </button>
-        </>
-      )}
       {view === "edit" && (
         <form
           onSubmit={(e) => {

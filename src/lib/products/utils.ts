@@ -1,7 +1,34 @@
 import type { ProductBadgeTone, StockStatus } from "./types";
 
-export const PRODUCT_CATEGORIES = ["Chaussures", "Vetements", "Accessoires"] as const;
-export const DEFAULT_PRODUCT_CATEGORY: (typeof PRODUCT_CATEGORIES)[number] = "Vetements";
+export const CATEGORY_DETAILS = [
+  { id: "Homme", ar: "رجال", image: "/categories/homme.jpeg" },
+  { id: "Femme", ar: "نساء", image: "/categories/femme.jpeg" },
+  { id: "Sweatshirts & Hoodies", ar: "سويت شيرت وهوديز", image: "/categories/sweats.jpeg" },
+  { id: "T-shirts & Polos", ar: "تيشيرتات وبولو", image: "/categories/tshirts.jpeg" },
+  { id: "Jeans & Pantalons", ar: "جينز وسراويل", image: "/categories/jeans.jpeg" },
+  { id: "Vestes & Manteaux", ar: "سترات ومعاطف", image: "/categories/vestes.jpeg" },
+  { id: "Chaussures", ar: "أحذية", image: "/categories/chaussures.jpeg" },
+  { id: "Accessoires", ar: "إكسسوارات", image: "/categories/accessoires.jpeg" },
+] as const;
+export const PRODUCT_CATEGORIES: readonly string[] = CATEGORY_DETAILS.map(({ id }) => id);
+export const DEPARTMENTS = CATEGORY_DETAILS.slice(0, 2);
+export const SUBCATEGORIES = CATEGORY_DETAILS.slice(2);
+export const DEFAULT_PRODUCT_CATEGORY = "Vetements";
+
+export function isDepartment(value: unknown): value is "Homme" | "Femme" {
+  return value === "Homme" || value === "Femme";
+}
+
+export function departmentOf(product: { gender?: string; category: string }) {
+  if (isDepartment(product.gender)) return product.gender;
+  return isDepartment(product.category) ? product.category : undefined;
+}
+
+export function categoryLink(department: string, category?: string | null) {
+  const params = new URLSearchParams({ category: department });
+  if (category) params.set("subcategory", category);
+  return "/boutique?" + params.toString();
+}
 
 export const PRODUCT_STATUSES = ["Aucun", "Nouveaute", "Solde", "Rupture"] as const;
 
@@ -107,7 +134,7 @@ export function getStatusFromProduct(product: {
 }
 
 export function normalizeCategory(category: string) {
-  if (category === "Chaussures" || category === "Accessoires") {
+  if (PRODUCT_CATEGORIES.includes(category)) {
     return category;
   }
 

@@ -24,7 +24,7 @@ export function useAdminProductImages({ initialImageUrls = [] }: { initialImageU
   const addFiles = useCallback(async (files: FileList | File[], replaceIndex?: number) => {
     if (busy.current) return;
     const selected = Array.from(files);
-    if (selected.length > MAX_PRODUCT_PHOTOS || (replaceIndex !== undefined && replaceIndex + selected.length > MAX_PRODUCT_PHOTOS)) {
+    if (replaceIndex === undefined ? dataUrls.length + selected.length > MAX_PRODUCT_PHOTOS : selected.length > 1) {
       setProcessError("Maximum 5 photos par produit.");
       return;
     }
@@ -39,7 +39,7 @@ export function useAdminProductImages({ initialImageUrls = [] }: { initialImageU
       // Treat one photo at a time to limit RAM on phones.
       for (const file of selected) previews.push(await preparePhoto(file));
       setDataUrls((current) => {
-        if (typeof replaceIndex !== "number") return [...new Set(previews)];
+        if (typeof replaceIndex !== "number") return [...new Set([...current, ...previews])];
         const next = [...current];
         previews.forEach((preview, offset) => {
           next[Math.min(replaceIndex, current.length) + offset] = preview;
@@ -52,14 +52,15 @@ export function useAdminProductImages({ initialImageUrls = [] }: { initialImageU
       busy.current = false;
       setIsProcessing(false);
     }
-  }, []);
+  }, [dataUrls.length]);
 
-  const moveImage = useCallback((index: number, direction: "up" | "down") => {
-    const target = direction === "up" ? index - 1 : index + 1;
+  const moveImage = useCallback((index: number, target: number) => {
+    if (index === target) return;
     setDataUrls((current) => {
       if (index < 0 || target < 0 || index >= current.length || target >= current.length) return current;
       const next = [...current];
-      [next[index], next[target]] = [next[target], next[index]];
+      const [photo] = next.splice(index, 1);
+      next.splice(target, 0, photo);
       return next;
     });
   }, []);

@@ -1,5 +1,7 @@
 // One admin-only registration for installation and push; no private caches.
 importScripts("/admin-push-sw.js");
+self.addEventListener("install", event => event.waitUntil(self.skipWaiting()));
+self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
 // Les commandes, les sessions et les pages privées ne sont jamais mises en cache.
 self.addEventListener("fetch", (event) => {
   if (event.request.mode !== "navigate") return;

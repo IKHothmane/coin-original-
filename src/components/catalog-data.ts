@@ -6,6 +6,7 @@ export type CatalogProduct = {
   slug: string;
   brand: string;
   category: string;
+  gender?: "Homme" | "Femme";
   name: string;
   price: string;
   compareAtPrice?: string;

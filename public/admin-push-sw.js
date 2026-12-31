@@ -1,26 +1,20 @@
-self.addEventListener("push", (event) => {
-  event.waitUntil(
-    (async () => {
-      let body = "Une nouvelle commande est arrivee.";
-      try {
-        const response = await fetch("/api/orders", { credentials: "same-origin" });
-        const order = (await response.json()).orders[0];
-        const count = order.items.reduce((sum, item) => sum + item.quantity, 0);
-        body = `${order.customer.fullName} - ${count} article(s) - ${order.total.toFixed(0)} DH`;
-      } catch {
-        // Session expiree : on affiche le message generique.
-      }
-      await self.registration.showNotification("Nouvelle commande", {
-        body,
-        icon: "/admin-192.png",
-        tag: "admin-orders",
-        renotify: true,
-      });
-    })(),
-  );
+// A push must show a notification immediately, even with the app closed or the admin session expired.
+self.addEventListener("push", event => {
+  event.waitUntil(self.registration.showNotification("Nouvelle commande", {
+    body: "Une nouvelle commande est arrivee. Ouvrez BLOC 212 Admin pour la consulter.",
+    icon: "/admin-192.png",
+    badge: "/admin-192.png",
+    tag: "admin-orders",
+    renotify: true,
+  }));
 });
-
-self.addEventListener("notificationclick", (event) => {
+self.addEventListener("notificationclick", event => {
   event.notification.close();
-  event.waitUntil(self.clients.openWindow("/coin/orders"));
+  event.waitUntil((async()=>{
+    const url=new URL("/coin/orders",self.location.origin).href;
+    const clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    const admin=clients.find(client=>new URL(client.url).origin===self.location.origin && /^\/coin(?:\/|$)/.test(new URL(client.url).pathname));
+    if(admin){try{await admin.navigate(url);await admin.focus();return;}catch{/* fallback */}}
+    await self.clients.openWindow(url);
+  })());
 });

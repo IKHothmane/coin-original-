@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell, BellRing, X } from "lucide-react";
 import { api } from "@/lib/api";
-import { enableAdminNotifications } from "@/lib/push";
+import { enableAdminNotifications, syncAdminNotifications } from "@/lib/push";
 
 type Latest = { id: string; name: string; total: number; createdAt: string } | null;
 
@@ -40,6 +40,10 @@ export function OrderAlerts() {
   const [permission, setPermission] = useState<NotificationPermission | "unsupported">(() =>
     typeof window !== "undefined" && "Notification" in window ? Notification.permission : "unsupported",
   );
+  const [pushReady, setPushReady] = useState(false);
+  const pushReadyRef = useRef(false);
+  const updateReady = (ready: boolean) => {pushReadyRef.current=ready;setPushReady(ready);};
+  useEffect(()=>{let cancelled=false;void syncAdminNotifications().then(ready=>{if(!cancelled)updateReady(ready);}).catch(()=>{});return()=>{cancelled=true;};},[]);
   const [order, setOrder] = useState<Latest>(null);
   const [message, setMessage] = useState("");
 
@@ -56,7 +60,7 @@ export function OrderAlerts() {
         if (!latest || !seen || current <= seen) return;
         setOrder(latest);
         beep();
-        await notify(`${latest.name} · ${latest.total.toLocaleString("fr-FR")} DH`);
+        if (!pushReadyRef.current) await notify("Une nouvelle commande est arrivee.");
       } catch {
         // Hors ligne ou session expirée : on réessaie au tour suivant.
       }
@@ -73,7 +77,8 @@ export function OrderAlerts() {
     try {
       await enableAdminNotifications();
       await api("account", "POST", { action: "notifications", enabled: true });
-      setMessage("Notifications activées sur cet appareil.");
+      updateReady(true);
+      setMessage("Notifications push activees, meme lorsque l’application est fermee.");
     } catch (error) {
       const granted = "Notification" in window && Notification.permission === "granted";
       setMessage(
@@ -87,7 +92,7 @@ export function OrderAlerts() {
 
   return (
     <>
-      {permission === "granted" ? (
+      {permission === "granted" && pushReady ? (
         <Link href="/coin/orders" aria-label="Commandes" className="relative flex h-10 w-10 items-center justify-center">
           <Bell size={20} />
         </Link>

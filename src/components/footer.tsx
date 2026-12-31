@@ -59,10 +59,10 @@ export function Footer() {
               <Link href="/boutique?category=Chaussures">{t("footer.chaussures")}</Link>
             </li>
             <li>
-              <Link href="/boutique?category=Vetements">{t("footer.sweats")}</Link>
+              <Link href="/boutique?category=Sweatshirts%20%26%20Hoodies">{t("footer.sweats")}</Link>
             </li>
             <li>
-              <Link href="/boutique?category=Vetements">{t("footer.tshirts")}</Link>
+              <Link href="/boutique?category=T-shirts%20%26%20Polos">{t("footer.tshirts")}</Link>
             </li>
             <li>
               <Link href="/boutique?badge=Nouveaute">{t("footer.nouveautes")}</Link>

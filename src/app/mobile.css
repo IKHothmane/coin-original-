@@ -229,23 +229,27 @@ body:has(.co-bar, .co-admin, .co-access) {
   justify-content: center;
   font-weight: 600;
 }
+.co-cats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (min-width: 1024px) {
+  .co-cats { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+.co-cats a {
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 0;
+  gap: 7px;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+  font-size: 13px;
+}
 .co-cats img {
-  width: 56px;
-  height: 52px;
-  object-fit: contain;
-}
-.co-cats a:nth-child(1) img {
-  background: #f3b37e;
-}
-.co-cats a:nth-child(2) img {
-  background: #bcc8f1;
-}
-.co-cats a:nth-child(3) img {
-  background: #d9c8ee;
-}
-.co-cats img {
-  padding: 9px;
-  border-radius: 16px;
+  width: min(100%, 104px);
+  aspect-ratio: 1;
+  border-radius: 14px;
+  object-fit: cover;
 }
 .co-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -453,11 +457,11 @@ body .surface-panel {
   .co-grid {
     gap: 9px;
   }
+  .co-cats img { width: min(100%, 72px); }
   .co-cats a {
-    flex-direction: column;
     gap: 8px;
     font-size: clamp(10px, 2.8vw, 13px);
-    padding: 13px 2px;
+    padding: 0;
   }
   .co-stack > * {
     padding: 14px;

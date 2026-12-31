@@ -118,7 +118,7 @@ function isDataUrl(url: string) {
 
 export async function compressForD1(url: string): Promise<string> {
   // Déjà assez légère : la réencoder ne ferait que perdre en qualité.
-  if (url.startsWith("data:image/webp") && url.length <= MAX_PHOTO_CHARS) return url;
+  if (/^data:image\/(?:webp|jpeg);base64,/.test(url) && url.length <= MAX_PHOTO_CHARS) return url;
   const image = new Image();
   await new Promise<void>((resolve, reject) => {
     image.onload = () => resolve();
@@ -128,15 +128,20 @@ export async function compressForD1(url: string): Promise<string> {
   if (image.naturalWidth * image.naturalHeight > 40_000_000) throw new Error("Photo trop grande : maximum 40 megapixels.");
   if (!image.naturalWidth || !image.naturalHeight) throw new Error("Image invalide.");
   const canvas = document.createElement("canvas");
-  for (const limit of [1200, 1000, 800, 640, 480, 360]) {
+  const format = canvas.toDataURL("image/webp").startsWith("data:image/webp") ? "image/webp" : "image/jpeg";
+  for (const limit of [1200, 1000, 800, 640, 480, 360, 280, 200]) {
     const scale = Math.min(1, limit / Math.max(image.naturalWidth, image.naturalHeight));
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Compression impossible.");
+    if (format === "image/jpeg") {
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     for (const quality of [0.8, 0.7, 0.6, 0.5]) {
-      const data = canvas.toDataURL("image/webp", quality);
+      const data = canvas.toDataURL(format, quality);
       if (/^data:image\/(?:webp|png|jpeg);base64,/.test(data) && data.length <= MAX_PHOTO_CHARS) return data;
     }
   }

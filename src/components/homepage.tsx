@@ -7,6 +7,7 @@ import {
   MobileTopBar,
   StorefrontProductCard,
 } from "./homepage-sections";
+import { CATEGORY_DETAILS, categoryLink } from "@/lib/products/utils";
 import { CategoriesView } from "./categories-view";
 import { useStoreProducts } from "@/lib/products/storefront";
 import { readRecentlyViewed } from "@/lib/products/recently-viewed";
@@ -39,11 +40,7 @@ export function Frame({
     </>
   );
 }
-const categories = [
-  ["Chaussures", "shoes", "أحذية"],
-  ["Vetements", "clothes", "ملابس"],
-  ["Accessoires", "accessories", "إكسسوارات"],
-];
+
 export function Homepage({
   view = "home",
 }: {
@@ -110,10 +107,10 @@ export function Homepage({
       )}
       {!flash && (
         <div className="co-cats">
-          {categories.map(([name, icon, label]) => (
-            <Link key={name} href={"/boutique?category=" + name}>
-              <img alt="" src={"/mobile/category_" + icon + ".svg"} />
-              {ar ? label : name === "Vetements" ? "Vêtements" : name}
+          {CATEGORY_DETAILS.map(({ id, image, ar: label }) => (
+            <Link key={id} href={categoryLink(id)}>
+              <img alt="" src={image} />
+              {ar ? label : id}
             </Link>
           ))}
         </div>

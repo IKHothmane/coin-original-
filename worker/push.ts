@@ -2,7 +2,7 @@ import { requireAdmin } from "./auth";
 import { HttpError, json, readJson, text, type Env } from "./http";
 
 // Web Push sans contenu : seule la signature VAPID est necessaire,
-// le service worker va ensuite lire la commande avec la session admin.
+// le service worker affiche une alerte generique sans ouvrir une session.
 
 function base64url(value: Uint8Array | string) {
   const bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
@@ -30,9 +30,10 @@ export async function notifyAdmins(env: Env) {
   ).all<{ endpoint: string }>();
 
   const outcomes = await Promise.allSettled(
-    results.map(async ({ endpoint }) => {
+    results.filter(({endpoint})=>validPushEndpoint(endpoint)).map(async ({ endpoint }) => {
       const response = await fetch(endpoint, {
         method: "POST",
+        redirect: "error",
         headers: { Authorization: await vapidHeader(env, endpoint), TTL: "86400", Urgency: "high" },
       });
       if (response.status === 404 || response.status === 410) {
@@ -43,20 +44,30 @@ export async function notifyAdmins(env: Env) {
     }),
   );
   for (const outcome of outcomes) {
-    if (outcome.status === "rejected") console.error("Echec notification push", outcome.reason);
+    if (outcome.status === "rejected") console.error("Echec notification push: requete refusee ou indisponible");
   }
 }
 
 export async function pushKey(request: Request, env: Env) {
   await requireAdmin(request, env);
-  if (!env.VAPID_PUBLIC_KEY) throw new HttpError(503, "Notifications non configurees.");
+  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_JWK) throw new HttpError(503, "Notifications non configurees.");
   return json({ publicKey: env.VAPID_PUBLIC_KEY });
+}
+
+/** Prevent use of the admin subscription endpoint as an arbitrary outbound HTTP relay. */
+export function validPushEndpoint(endpoint: string) {
+  try {
+    const url=new URL(endpoint);
+    if(url.protocol!=="https:" || url.port || url.username || url.password || url.hash || url.pathname==="/") return false;
+    const host=url.hostname;
+    return host==="fcm.googleapis.com" || host==="updates.push.services.mozilla.com" || host.endsWith(".push.services.mozilla.com") || host==="web.push.apple.com" || host.endsWith(".push.apple.com") || host.endsWith(".notify.windows.com");
+  } catch {return false;}
 }
 
 export async function subscribe(request: Request, env: Env) {
   await requireAdmin(request, env);
   const endpoint = text((await readJson(request)).endpoint, 2000);
-  if (!endpoint.startsWith("https://")) throw new HttpError(400, "Abonnement invalide.");
+  if (!validPushEndpoint(endpoint)) throw new HttpError(400, "Abonnement invalide.");
   await env.DB.prepare("INSERT OR REPLACE INTO admin_devices (endpoint, created_at) VALUES (?, ?)")
     .bind(endpoint, Date.now())
     .run();

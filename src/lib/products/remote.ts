@@ -30,6 +30,7 @@ export function mapDocumentToAdminProduct(
     // Les fiches deja enregistrees portent encore l'ancien nom.
     brand: /^coin original$/i.test(product.brand) ? "BLOC 212" : product.brand,
     category: product.category,
+    gender: product.gender,
     name: product.name,
     priceValue: product.priceValue,
     priceLabel: formatMad(product.priceValue),
@@ -57,6 +58,7 @@ export function mapAdminProductToCatalogProduct(product: AdminProductRecord): Ca
     slug: product.slug,
     brand: product.brand,
     category: product.category,
+    gender: product.gender,
     name: product.name,
     price: product.priceLabel.replace("MAD", "DH").trim(),
     compareAtPrice: product.compareAtPriceLabel?.replace("MAD", "DH").trim(),

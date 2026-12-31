@@ -19,6 +19,7 @@ function coerceNumber(defaultValue = 0) {
 export const productSchema = z.object({
   slug: z.string().optional(),
   brand: z.string().optional().transform((value) => value?.trim() || "BLOC 212"),
+  gender: z.enum(["Homme", "Femme"]).optional(),
   category: z.string().optional().transform((value) => value?.trim() || DEFAULT_PRODUCT_CATEGORY),
   name: z.string().max(MAX_PRODUCT_NAME, "Nom trop long").optional().transform((value) => value?.trim() || "Produit sans nom"),
   priceValue: coerceNumber(0),

@@ -69,7 +69,7 @@ export default function AdminProductsPage() {
     const text = query.trim().toLowerCase();
     const match = filters.find((item) => item.id === filter)!.match;
     return products.filter(
-      (p) => match(p) && (!text || [p.name, p.slug, p.category, p.brand].some((v) => v.toLowerCase().includes(text))),
+      (p) => match(p) && (!text || [p.name, p.slug, p.gender ?? "", p.category, p.brand].some((v) => v.toLowerCase().includes(text))),
     );
   }, [products, query, filter]);
 
@@ -173,7 +173,7 @@ export default function AdminProductsPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-[var(--muted)]">
-                  {product.category}
+                  {product.gender && product.gender + " · "}{product.category}
                   {product.hidden ? " · Masqué" : ""}
                 </p>
                 <h2 className="line-clamp-2 text-base font-semibold leading-snug text-[var(--foreground)]">

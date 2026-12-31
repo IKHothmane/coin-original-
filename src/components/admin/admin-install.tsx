@@ -39,7 +39,7 @@ export function useAdminInstall() {
     window.addEventListener("beforeinstallprompt", capture);
     window.addEventListener("appinstalled", done);
     if ("serviceWorker" in navigator && window.isSecureContext) {
-      navigator.serviceWorker.register("/admin-sw.js", { scope: "/coin" })
+      navigator.serviceWorker.register("/admin-sw.js", { scope: "/coin", updateViaCache: "none" })
         .catch(error => console.warn("Service worker Admin indisponible", error));
     }
     return () => {

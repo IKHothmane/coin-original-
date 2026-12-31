@@ -1,7 +1,7 @@
 import { buildProductDocument, type ProductDocument } from "../src/lib/products/document";
 import type { ProductMutationInput } from "../src/lib/products/types";
 import { MAX_PHOTO_CHARS, MAX_PRODUCT_PHOTOS, MAX_PRODUCT_BYTES, MAX_PRODUCT_REQUEST_BYTES, MAX_PRICE, MAX_STOCK_QUANTITY, MAX_PRODUCT_NAME, MAX_PRODUCT_DESCRIPTION, MAX_SIZE_LABEL, MAX_PRODUCT_SIZES } from "../src/lib/products/limits";
-import { slugifyProductName } from "../src/lib/products/utils";
+import { isDepartment, SUBCATEGORIES, slugifyProductName } from "../src/lib/products/utils";
 import { getUser, requireAdmin } from "./auth";
 import { HttpError, json, readJson, text, type Env } from "./http";
 
@@ -77,6 +77,9 @@ export function validateProductInput(raw: Record<string, unknown>, existingSlug?
   const slug = existingSlug ?? slugifyProductName(text(input.slug) || name);
   if (!name || name.length > MAX_PRODUCT_NAME || !slug || slug.length > 200 || !Number.isFinite(input.priceValue) || input.priceValue <= 0 || input.priceValue > MAX_PRICE) {
     throw new HttpError(400, `Nom (max. ${MAX_PRODUCT_NAME} caracteres) et prix positif (max. ${MAX_PRICE} MAD) obligatoires.`);
+  }
+  if (input.gender !== undefined && (!isDepartment(input.gender) || !SUBCATEGORIES.some(c => c.id === input.category))) {
+    throw new HttpError(400, "Choisissez Homme ou Femme et une sous-catégorie valide.");
   }
   if (typeof input.brand !== "string" || input.brand.length > 120 || typeof input.category !== "string" || input.category.length > 100 ||
       !input.stockBySize || typeof input.stockBySize !== "object" || Array.isArray(input.stockBySize) ||

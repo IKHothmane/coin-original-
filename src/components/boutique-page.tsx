@@ -38,24 +38,25 @@ function sortProducts(products: BoutiqueProduct[], sortBy: BoutiqueSortValue) {
   return sortedProducts;
 }
 
-const categoryFilters = [
-  { value: "Chaussures", labelKey: "nav.chaussures" },
-  { value: "Vetements", labelKey: "nav.vetements" },
-  { value: "Accessoires", labelKey: "nav.accessoires" },
-] as const;
+import { CATEGORY_DETAILS as categoryFilters, DEPARTMENTS, SUBCATEGORIES, isDepartment, departmentOf, categoryLink } from "@/lib/products/utils";
 
-function CategoryChips({ activeCategory, hasBadge }: { activeCategory: string | null; hasBadge: boolean }) {
-  const { t } = useTranslation();
+function CategoryChips({ activeCategory, sub, hasBadge }: { sub: string | null; activeCategory: string | null; hasBadge: boolean }) {
+  const { t, lang } = useTranslation();
   const chips = [
     {
       href: "/boutique",
       label: t("sections.voir_tout"),
       active: !activeCategory && !hasBadge,
     },
-    ...categoryFilters.map((category) => ({
-      href: `/boutique?category=${encodeURIComponent(category.value)}`,
-      label: t(category.labelKey),
-      active: activeCategory?.toLowerCase() === category.value.toLowerCase(),
+    ...DEPARTMENTS.map((category) => ({
+      href: `/boutique?category=${encodeURIComponent(category.id)}`,
+      label: lang === "ar" ? category.ar : category.id,
+      active: activeCategory?.toLowerCase() === category.id.toLowerCase(),
+    })),
+    ...SUBCATEGORIES.map(item => ({
+      href: isDepartment(activeCategory) ? categoryLink(activeCategory, item.id) : categoryLink(item.id),
+      label: lang === "ar" ? item.ar : item.id,
+      active: (sub ?? activeCategory) === item.id,
     })),
   ];
 
@@ -217,6 +218,7 @@ export function BoutiquePage({ initialProducts }: { initialProducts?: BoutiquePr
   const { t, lang } = useTranslation();
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category");
+  const sub = isDepartment(categoryParam) ? searchParams.get("subcategory") : null;
   const badgeParam = searchParams.get("badge");
   const searchParam = searchParams.get("search") ?? "";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -238,7 +240,7 @@ export function BoutiquePage({ initialProducts }: { initialProducts?: BoutiquePr
   useEffect(() => {
     setSearchQuery(searchParam);
     setCurrentPage(1);
-  }, [searchParam, categoryParam, badgeParam]);
+  }, [searchParam, categoryParam, sub, badgeParam]);
 
   const filteredProducts = useMemo(() => {
     let result = products;
@@ -246,7 +248,9 @@ export function BoutiquePage({ initialProducts }: { initialProducts?: BoutiquePr
     // Filter by category from URL param
     if (categoryParam) {
       result = result.filter((product) =>
-        product.category?.toLowerCase() === categoryParam.toLowerCase(),
+        isDepartment(categoryParam)
+          ? departmentOf(product) === categoryParam && (!sub || product.category === sub)
+          : product.category?.toLowerCase() === categoryParam.toLowerCase(),
       );
     }
 
@@ -272,7 +276,7 @@ export function BoutiquePage({ initialProducts }: { initialProducts?: BoutiquePr
     }
 
     return result;
-  }, [products, searchQuery, categoryParam, badgeParam]);
+  }, [products, searchQuery, categoryParam, sub, badgeParam]);
 
   const sortedProducts = useMemo(
     () => sortProducts(filteredProducts, sortBy),
@@ -300,8 +304,8 @@ export function BoutiquePage({ initialProducts }: { initialProducts?: BoutiquePr
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const activeFilter = categoryFilters.find((c) => c.value.toLowerCase() === categoryParam?.toLowerCase());
-  const title = activeFilter ? t(activeFilter.labelKey) : (categoryParam ?? badgeParam ?? t("boutique.title"));
+  const activeFilter = categoryFilters.find((c) => c.id.toLowerCase() === categoryParam?.toLowerCase());
+  const title = activeFilter ? (lang === "ar" ? activeFilter.ar : activeFilter.id) : (categoryParam ?? badgeParam ?? t("boutique.title"));
 
   return (
     <div className="brand-shell min-h-screen bg-[var(--background)] text-[var(--foreground)]">
@@ -325,7 +329,7 @@ export function BoutiquePage({ initialProducts }: { initialProducts?: BoutiquePr
         <section className="container-site py-4 pb-28 md:py-8">
           <BoutiqueHeader title={title} searchQuery={searchQuery} onSearchChange={handleSearchChange} />
 
-          <CategoryChips activeCategory={categoryParam} hasBadge={Boolean(badgeParam)} />
+          <CategoryChips sub={sub} activeCategory={categoryParam} hasBadge={Boolean(badgeParam)} />
 
           <BoutiqueToolbar
             totalCount={loading ? null : sortedProducts.length}

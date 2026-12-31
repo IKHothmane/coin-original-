@@ -12,6 +12,7 @@ export type AdminProductRecord = {
   slug: string;
   brand: string;
   category: string;
+  gender?: "Homme" | "Femme";
   name: string;
   priceValue: number;
   priceLabel: string;
@@ -40,6 +41,7 @@ export type ProductMutationInput = {
   slug?: string;
   brand: string;
   category: string;
+  gender?: "Homme" | "Femme";
   name: string;
   priceValue: number;
   compareAtPriceValue?: number;

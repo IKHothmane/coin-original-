@@ -98,9 +98,7 @@ type NavLink = {
 export const siteNavLinks: NavLink[] = [
   { href: "/", labelKey: "nav.accueil" },
   { href: "/boutique", labelKey: "nav.boutique" },
-  { href: "/boutique?category=Chaussures", labelKey: "nav.chaussures" },
-  { href: "/boutique?category=Vetements", labelKey: "nav.vetements" },
-  { href: "/boutique?category=Accessoires", labelKey: "nav.accessoires" },
+  { href: "/categories", labelKey: "nav.categories" },
   { href: "/boutique?badge=Nouveaute", labelKey: "nav.nouveautes" },
   { href: "/boutique?promo=1", labelKey: "nav.promotions" },
   { href: "/favoris", labelKey: "nav.favoris" },
@@ -246,7 +244,7 @@ export function HeroSection() {
         ? { front: "الأمام", back: "الخلف", close: "إغلاق", show: "عرض" }
         : { front: "Face", back: "Dos", close: "Fermer", show: "Voir" }}
       action={
-        <Link href="/boutique?category=Vetements" className="inline-flex items-center gap-3 rounded-full bg-[var(--primary)] px-6 py-3 text-sm font-bold text-black transition-colors hover:bg-[var(--accent)]">
+        <Link href="/categories" className="inline-flex items-center gap-3 rounded-full bg-[var(--primary)] px-6 py-3 text-sm font-bold text-black transition-colors hover:bg-[var(--accent)]">
           {arabic ? "اكتشف الملابس" : "Découvrir les vêtements"}
           <ArrowRight size={17} className="rtl:rotate-180" aria-hidden="true" />
         </Link>

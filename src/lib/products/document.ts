@@ -6,6 +6,7 @@ export type ProductDocument = {
   slug: string;
   brand: string;
   category: string;
+  gender?: "Homme" | "Femme";
   name: string;
   priceValue: number;
   compareAtPriceValue?: number;
@@ -43,6 +44,7 @@ export function buildProductDocument(input: ProductMutationInput, existingCreate
     slug: input.slug ?? slugifyProductName(input.name),
     brand: input.brand,
     category: input.category,
+    ...(input.gender ? { gender: input.gender } : {}),
     name: input.name,
     priceValue: input.priceValue,
     description: input.description ?? "",
